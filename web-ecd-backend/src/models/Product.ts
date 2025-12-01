@@ -24,7 +24,7 @@ export class Product extends Model {
   public numeroFaixas?: number;
   public duracao?: string;
   public sinopse?: string;
-  public dimensoes?: any; // JSON object
+  public dimensoes?: any;
   public grupoPrecificacao?: string;
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;

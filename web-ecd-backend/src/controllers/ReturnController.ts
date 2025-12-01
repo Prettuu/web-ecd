@@ -120,7 +120,7 @@ export const ReturnController = {
           await ReturnItem.create(
             {
               returnId: newReturn.id,
-              orderItemId: orderItem.id, // Usar o ID real do OrderItem encontrado
+              orderItemId: orderItem.id,
               productId: item.productId || orderItem.productId,
               quantidade: item.quantidade,
               motivo: item.motivo || null,
@@ -224,7 +224,7 @@ export const ReturnController = {
 
         const order = await Order.findByPk(returnRequest.orderId, { transaction: t });
         if (order) {
-          order.status = 'DEVOLVIDO'; // Status interno para admin
+          order.status = 'DEVOLVIDO';
           await order.save({ transaction: t });
         }
       });

@@ -63,7 +63,7 @@ export const NotificationController = {
         titulo,
         mensagem,
         tipo: tipo || 'INFO',
-        clientId: clientId || null, // null = global
+        clientId: clientId || null,
         lida: false,
       });
 
@@ -112,7 +112,7 @@ export const NotificationController = {
           where: {
             [Op.or]: [
               { clientId: Number(clientId) },
-              { clientId: null } // Globais também
+              { clientId: null }
             ],
           },
         }

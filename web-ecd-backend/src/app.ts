@@ -115,7 +115,7 @@ app.delete('/api/clients/:id', ClientController.delete);
 const PORT = 3000;
 
 app.listen(PORT, () => {
-  console.log(`🚀 Servidor rodando em http://localhost:${PORT}`);
+  console.log(` Servidor rodando em http://localhost:${PORT}`);
   
   sequelize
     .sync({ alter: false })
@@ -127,9 +127,9 @@ app.listen(PORT, () => {
     })
     .catch((err) => {
       if (err.code === 'ER_TOO_MANY_KEYS') {
-        console.warn('⚠️ Aviso: Limite de índices na tabela Users. Operação continua normalmente.');
+        console.warn(' Aviso: Limite de índices na tabela Users. Operação continua normalmente.');
       } else {
-        console.error('❌ Erro ao sincronizar banco:', err.message);
+        console.error(' Erro ao sincronizar banco:', err.message);
       }
     });
 });

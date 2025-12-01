@@ -8,18 +8,10 @@ import { Op } from 'sequelize';
  * RF0013 - Inativar CD automaticamente por falta de vendas
  */
 export class ProductAutoInactivationService {
-  /**
-   * Configurações padrão
-   * Podem ser configuradas via variáveis de ambiente
-   */
-  private static readonly DEFAULT_DAYS_WITHOUT_SALES = 90; // 90 dias sem vendas
-  private static readonly DEFAULT_MIN_SALES_QUANTITY = 0; // Quantidade mínima de vendas no período
 
-  /**
-   * Verifica e inativa produtos que não tiveram vendas no período especificado
-   * @param daysWithoutSales - Número de dias sem vendas para considerar inativação
-   * @param minSalesQuantity - Quantidade mínima de vendas no período (padrão: 0)
-   */
+  private static readonly DEFAULT_DAYS_WITHOUT_SALES = 90; 
+  private static readonly DEFAULT_MIN_SALES_QUANTITY = 0;
+
   static async checkAndInactivateProducts(
     daysWithoutSales: number = this.DEFAULT_DAYS_WITHOUT_SALES,
     minSalesQuantity: number = this.DEFAULT_MIN_SALES_QUANTITY

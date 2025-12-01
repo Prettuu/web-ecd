@@ -66,7 +66,6 @@ exports.ProductController = {
             if (!product) {
                 return res.status(404).json({ message: 'Produto não encontrado' });
             }
-            // Soft delete - apenas marca como inativo
             await product.update({ ativo: false });
             res.json({ message: 'Produto excluído com sucesso' });
         }
@@ -77,7 +76,7 @@ exports.ProductController = {
     },
     async updateStock(req, res) {
         try {
-            const { quantidade, operation } = req.body; // operation: 'increase' | 'decrease'
+            const { quantidade, operation } = req.body;
             const product = await Product_1.Product.findByPk(req.params.id);
             if (!product) {
                 return res.status(404).json({ message: 'Produto não encontrado' });

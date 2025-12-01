@@ -22,7 +22,6 @@ exports.ReturnController = {
                 where,
                 order: [['createdAt', 'DESC']],
             });
-            // Carregar itens e pedidos manualmente
             for (const returnRequest of returns) {
                 returnRequest.items = await ReturnItem_1.ReturnItem.findAll({
                     where: { returnId: returnRequest.id }
@@ -63,7 +62,6 @@ exports.ReturnController = {
             if (!orderId || !clientId || !motivo || !items || !Array.isArray(items) || items.length === 0) {
                 return res.status(400).json({ message: 'Dados da devolução inválidos' });
             }
-            // Verificar se o pedido existe e pertence ao cliente
             const order = await Order_1.Order.findByPk(orderId);
             if (!order) {
                 return res.status(404).json({ message: 'Pedido não encontrado' });
@@ -71,11 +69,9 @@ exports.ReturnController = {
             if (order.clientId !== Number(clientId)) {
                 return res.status(403).json({ message: 'Pedido não pertence ao cliente' });
             }
-            // Verificar se o pedido está em status válido para devolução
             if (!['APROVADA', 'TRANSPORTE', 'ENTREGUE'].includes(order.status)) {
                 return res.status(400).json({ message: 'Pedido não está em status válido para devolução' });
             }
-            // Criar devolução em transação
             const returnRequest = await database_1.sequelize.transaction(async (t) => {
                 const newReturn = await Return_1.Return.create({
                     orderId,
@@ -84,11 +80,8 @@ exports.ReturnController = {
                     observacoes: observacoes || null,
                     status: 'PENDENTE',
                 }, { transaction: t });
-                // Criar itens da devolução
                 for (const item of items) {
-                    // Tentar buscar por ID primeiro, depois por productId como fallback
                     let orderItem = await OrderItem_1.OrderItem.findByPk(item.orderItemId, { transaction: t });
-                    // Se não encontrou por ID, tentar buscar por productId no pedido
                     if (!orderItem || orderItem.orderId !== orderId) {
                         const orderItems = await OrderItem_1.OrderItem.findAll({
                             where: {
@@ -107,7 +100,7 @@ exports.ReturnController = {
                     }
                     await ReturnItem_1.ReturnItem.create({
                         returnId: newReturn.id,
-                        orderItemId: orderItem.id, // Usar o ID real do OrderItem encontrado
+                        orderItemId: orderItem.id,
                         productId: item.productId || orderItem.productId,
                         quantidade: item.quantidade,
                         motivo: item.motivo || null,
@@ -145,13 +138,11 @@ exports.ReturnController = {
             if (!status) {
                 return res.status(400).json({ message: 'Status é obrigatório' });
             }
-            // Validações de transição de status
             const validStatuses = ['PENDENTE', 'APROVADA', 'NEGADA', 'RECEBIDA', 'PROCESSANDO', 'CONCLUIDA', 'CANCELADA'];
             if (!validStatuses.includes(status)) {
                 return res.status(400).json({ message: 'Status inválido' });
             }
             returnRequest.status = status;
-            // Se está marcando como recebida, atualizar receivedAt
             if (status === 'RECEBIDA' && !returnRequest.receivedAt) {
                 returnRequest.receivedAt = new Date();
             }
@@ -159,8 +150,6 @@ exports.ReturnController = {
                 returnRequest.observacoes = (returnRequest.observacoes || '') + '\n' + observacoes;
             }
             await returnRequest.save();
-            // NÃO devolver ao estoque aqui - será devolvido quando confirmar recebimento
-            // O estoque só deve ser devolvido quando o produto realmente retornar
             res.json(returnRequest);
         }
         catch (error) {
@@ -184,9 +173,7 @@ exports.ReturnController = {
             if (returnRequest.status !== 'APROVADA') {
                 return res.status(400).json({ message: 'Devolução precisa estar aprovada para confirmar recebimento' });
             }
-            // Processar devolução em transação
             await database_1.sequelize.transaction(async (t) => {
-                // 1. Devolver itens ao estoque
                 for (const item of returnRequest.items) {
                     const product = await Product_1.Product.findByPk(item.productId, { transaction: t });
                     if (product) {
@@ -194,18 +181,15 @@ exports.ReturnController = {
                         await product.save({ transaction: t });
                     }
                 }
-                // 2. Marcar devolução como concluída
                 returnRequest.status = 'CONCLUIDA';
                 returnRequest.receivedAt = new Date();
                 await returnRequest.save({ transaction: t });
-                // 3. Cancelar o pedido (marcar como DEVOLVIDO - será exibido como CANCELADO para o user)
                 const order = await Order_1.Order.findByPk(returnRequest.orderId, { transaction: t });
                 if (order) {
-                    order.status = 'DEVOLVIDO'; // Status interno para admin
+                    order.status = 'DEVOLVIDO'; 
                     await order.save({ transaction: t });
                 }
             });
-            // Buscar devolução atualizada
             const updatedReturn = await Return_1.Return.findByPk(returnRequest.id);
             if (updatedReturn) {
                 updatedReturn.items = await ReturnItem_1.ReturnItem.findAll({

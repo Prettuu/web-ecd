@@ -292,29 +292,22 @@ exports.ExchangeController = {
                         desconto = Number(rawDesconto) || 0;
                     }
                 }
-                // ETAPA 5: Calcular valor do cupom
-                // Formula: valorCupom = subtotal - desconto
-                // Resultado esperado: O cupom reflita corretamente o valor líquido da compra original
                 let valorCupom = subtotal - desconto;
-                // Validação: garantir que o valor não seja negativo ou inválido
                 if (valorCupom < 0 || isNaN(valorCupom)) {
                     console.error(`[ExchangeController] ERRO: Valor do cupom inválido calculado. Subtotal: ${subtotal}, Desconto: ${desconto}, Valor: ${valorCupom}`);
                     valorCupom = 0;
                 }
-                // Log para debug
                 console.log(`[ExchangeController] Calculando cupom de troca para pedido ${exchange.orderId}:`);
                 console.log(`  - Subtotal (Σ valorUnitario * quantidade): R$ ${subtotal.toFixed(2)}`);
                 console.log(`  - Desconto (order.desconto): R$ ${desconto.toFixed(2)}`);
                 console.log(`  - Valor do cupom (subtotal - desconto): R$ ${valorCupom.toFixed(2)}`);
-                // ETAPA 6: Criar cupom - Registrar o cupom de troca no banco
-                // Entidade: ExchangeCoupon
                 const couponCode = `TROCA${exchange.id}-${Date.now().toString(36).toUpperCase()}`;
                 await ExchangeCoupon_1.ExchangeCoupon.create({
-                    code: couponCode, // Gerado automaticamente
-                    exchangeId: exchange.id, // Vínculo com a troca
-                    clientId: exchange.clientId, // Vínculo com o cliente
-                    value: valorCupom, // Valor calculado (subtotal - desconto)
-                    used: false, // Inicialmente não utilizado
+                    code: couponCode,
+                    exchangeId: exchange.id,
+                    clientId: exchange.clientId,
+                    value: valorCupom,
+                    used: false,
                 }, { transaction: t });
                 exchange.status = 'CONCLUIDA';
                 exchange.couponGenerated = couponCode;

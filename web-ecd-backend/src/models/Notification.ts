@@ -9,7 +9,7 @@ export class Notification extends Model {
   public titulo!: string;
   public mensagem!: string;
   public tipo!: 'INFO' | 'ALERTA' | 'PROMOCAO' | 'SISTEMA';
-  public clientId?: number | null; // null = notificação global (todos os clientes)
+  public clientId?: number | null;
   public lida!: boolean;
   public createdAt!: Date;
   public readonly updatedAt!: Date;

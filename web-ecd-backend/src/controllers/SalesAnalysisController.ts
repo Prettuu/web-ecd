@@ -331,7 +331,6 @@ export const SalesAnalysisController = {
         order: [['createdAt', 'ASC']],
       });
 
-      // Criar um mapa de datas únicas
       const datesSet = new Set<string>();
       const productMap: Record<number, {
         productId: number;
@@ -365,10 +364,8 @@ export const SalesAnalysisController = {
         productMap[productId].salesByDate[saleDate] += Number(item.quantidade);
       });
 
-      // Ordenar datas
       const dates = Array.from(datesSet).sort();
 
-      // Criar array de produtos com dados por data
       const products = Object.values(productMap).map(product => ({
         productId: product.productId,
         titulo: product.titulo,
@@ -394,10 +391,6 @@ export const SalesAnalysisController = {
     }
   },
 
-  /**
-   * Obter vendas de categorias agrupadas por data
-   * GET /api/analysis/categories-by-date?startDate=2024-01-01&endDate=2024-12-31
-   */
   async getCategoriesByDate(req: Request, res: Response) {
     try {
       const { startDate, endDate } = req.query;
@@ -438,7 +431,6 @@ export const SalesAnalysisController = {
         order: [['createdAt', 'ASC']],
       });
 
-      // Criar um mapa de datas únicas
       const datesSet = new Set<string>();
       const categoryMap: Record<string, {
         categoria: string;
@@ -465,10 +457,8 @@ export const SalesAnalysisController = {
         categoryMap[categoria].salesByDate[saleDate] += Number(item.subtotal);
       });
 
-      // Ordenar datas
       const dates = Array.from(datesSet).sort();
 
-      // Criar array de categorias com dados por data
       const categories = Object.values(categoryMap).map(category => ({
         categoria: category.categoria,
         salesByDate: dates.map(date => ({

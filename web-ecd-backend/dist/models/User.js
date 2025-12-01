@@ -74,7 +74,6 @@ User.init({
         allowNull: true,
         comment: 'Lista de cartões cadastrados',
     },
-    // 🕒 timestamps automáticos
     createdAt: {
         type: sequelize_1.DataTypes.DATE,
         allowNull: false,

@@ -12,14 +12,11 @@ exports.OrderController = {
         try {
             const { clientId } = req.query;
             const where = {};
-            // Se for cliente, filtrar apenas seus pedidos e excluir CANCELADO (mas incluir DEVOLVIDO que será exibido como CANCELADO)
             if (clientId) {
                 where.clientId = clientId;
-                // Clientes não veem pedidos cancelados manualmente, mas veem devolvidos (como cancelados)
                 where.status = { [sequelize_1.Op.ne]: 'CANCELADO' };
             }
             else {
-                // Admin vê todos os pedidos, incluindo DEVOLVIDO e CANCELADO
             }
             const orders = await Order_1.Order.findAll({
                 where,
@@ -63,14 +60,11 @@ exports.OrderController = {
     async create(req, res) {
         try {
             const { clientId, items, desconto, cupom, paymentStatus } = req.body;
-            // Não desestruturar total como const, pois pode precisar ser reatribuído para cupons de troca
             let total = req.body.total || 0;
             if (!clientId || !items || !Array.isArray(items) || items.length === 0) {
                 return res.status(400).json({ message: 'Dados do pedido inválidos' });
             }
-            // Verificar estoque e criar pedido em transação
             const order = await database_1.sequelize.transaction(async (t) => {
-                // Verificar estoque de cada item
                 for (const item of items) {
                     const product = await Product_1.Product.findByPk(item.productId || item.cdId, { transaction: t });
                     if (!product) {
@@ -80,10 +74,8 @@ exports.OrderController = {
                         throw new Error(`Estoque insuficiente para ${product.titulo}`);
                     }
                 }
-                // Validar cupom de troca se fornecido
                 let exchangeCoupon = null;
                 if (cupom) {
-                    // Se o cupom começa com TROCA, é um cupom de troca do backend
                     if (cupom.toUpperCase().startsWith('TROCA')) {
                         exchangeCoupon = await ExchangeCoupon_1.ExchangeCoupon.findOne({
                             where: { code: cupom.toUpperCase() },
@@ -97,32 +89,24 @@ exports.OrderController = {
                         if (exchangeCoupon.clientId !== Number(clientId)) {
                             throw new Error('Cupom de troca não pertence a este cliente');
                         }
-                        // Marcar cupom como usado
                         exchangeCoupon.used = true;
                         await exchangeCoupon.save({ transaction: t });
                     }
-                    // CUPOMTROCA (sistema antigo) é validado no frontend via localStorage
                 }
-                // Calcular desconto se for cupom de troca (apenas para cupons TROCA)
                 let descontoFinal = desconto || 0;
                 if (exchangeCoupon && exchangeCoupon.value) {
                     const couponValue = Number(exchangeCoupon.value);
-                    descontoFinal = Math.min(couponValue, total); // Não pode ser maior que o total
-                    // Para cupom de troca, recalcular o total
+                    descontoFinal = Math.min(couponValue, total);
                     total = total - descontoFinal;
                 }
-                // Para outros cupons (como COMPRA1), o frontend já envia total e desconto corretos
-                // Não recalcular para evitar aplicar desconto duas vezes
-                // Criar pedido
                 const newOrder = await Order_1.Order.create({
                     clientId,
-                    total: total, // Usar o total calculado (já com desconto aplicado para cupons de troca)
+                    total: total, 
                     desconto: descontoFinal,
                     cupom: cupom || null,
                     status: 'EM PROCESSAMENTO',
                     paymentStatus: paymentStatus || 'PENDENTE',
                 }, { transaction: t });
-                // Criar itens e baixar estoque
                 for (const item of items) {
                     await OrderItem_1.OrderItem.create({
                         orderId: newOrder.id,
@@ -132,7 +116,6 @@ exports.OrderController = {
                         valorUnitario: item.valorUnitario,
                         subtotal: item.subtotal || item.valorUnitario * item.quantidade,
                     }, { transaction: t });
-                    // Baixar estoque
                     const product = await Product_1.Product.findByPk(item.productId || item.cdId, { transaction: t });
                     if (product) {
                         product.estoque = Math.max(0, product.estoque - item.quantidade);
@@ -141,7 +124,6 @@ exports.OrderController = {
                 }
                 return newOrder;
             });
-            // Buscar pedido completo com itens
             const orderWithItems = await Order_1.Order.findByPk(order.id, {
                 include: [
                     {
@@ -169,7 +151,6 @@ exports.OrderController = {
             if (paymentStatus)
                 order.paymentStatus = paymentStatus;
             await order.save();
-            // Retornar pedido completo com itens
             const orderWithItems = await Order_1.Order.findByPk(order.id, {
                 include: [
                     {
@@ -192,7 +173,6 @@ exports.OrderController = {
             if (!order) {
                 return res.status(404).json({ message: 'Pedido não encontrado' });
             }
-            // Soft delete - marca como cancelado para que não apareça na lista
             await order.update({
                 status: 'CANCELADO',
                 paymentStatus: order.paymentStatus === 'APROVADO' ? 'ESTORNADO' : order.paymentStatus

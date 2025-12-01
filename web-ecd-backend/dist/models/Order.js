@@ -57,4 +57,3 @@ Order.init({
     tableName: "Orders",
     timestamps: true,
 });
-// Relacionamentos serão definidos após ambos os models estarem inicializados

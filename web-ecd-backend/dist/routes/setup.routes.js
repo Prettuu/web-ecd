@@ -30,7 +30,6 @@ router.get("/", async (req, res) => {
         res.status(500).json({ message: "Erro ao criar admin.", error });
     }
 });
-// Endpoint para listar todos os usuários (debug)
 router.get("/users", async (req, res) => {
     try {
         const users = await User_1.User.findAll({
@@ -43,7 +42,6 @@ router.get("/users", async (req, res) => {
         res.status(500).json({ message: "Erro ao listar usuários.", error });
     }
 });
-// Endpoint para criar usuário de teste
 router.post("/user", async (req, res) => {
     try {
         const { email, senha, nome, role } = req.body;
