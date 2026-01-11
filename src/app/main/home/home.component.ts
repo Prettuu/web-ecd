@@ -1,14 +1,15 @@
-import { Component, OnInit } from '@angular/core';
-import { AuthService, UserRole } from '../../core/auth.service';
-import { AnalysisService } from '../analysis/analysis.service';
-import { OrderService, Order } from '../order/order.service';
-import { Client } from '../clients/clients.service';
-import { RecommendationsService, Recommendation } from '../recommendations/recommendations.service';
+import { Component, OnInit } from "@angular/core";
+import { AuthService } from "../../core/auth.service";
+import { AnalysisService } from "../analysis/analysis.service";
+import { OrderService, Order } from "../order/order.service";
+import { Client } from "../clients/clients.service";
+import { RecommendationsService, Recommendation } from "../recommendations/recommendations.service";
+import { UserRole } from "src/app/shared/interface/auth/user.interface";
 
 @Component({
-  selector: 'app-home',
-  templateUrl: './home.component.html',
-  styleUrls: ['./home.component.scss']
+  selector: "app-home",
+  templateUrl: "./home.component.html",
+  styleUrls: ["./home.component.scss"]
 })
 export class HomeComponent implements OnInit {
   userName: string | null = null;
@@ -17,7 +18,7 @@ export class HomeComponent implements OnInit {
   vendasOntem: number = 0;
   loadingVendas = false;
 
-  clientRanking: Client['ranking'] | null = null;
+  clientRanking: Client["ranking"] | null = null;
   loadingRanking = false;
 
   recommendations: Recommendation[] = [];
@@ -34,9 +35,9 @@ export class HomeComponent implements OnInit {
     this.userName = this.auth.getNome();
     this.userRole = this.auth.getRole();
 
-    if (this.userRole === 'ADMIN') {
+    if (this.userRole === "ADMIN") {
       this.loadVendasOntem();
-    } else if (this.userRole === 'CLIENT') {
+    } else if (this.userRole === "CLIENT") {
       this.loadClientRanking();
       this.loadRecommendations();
     }
@@ -48,7 +49,7 @@ export class HomeComponent implements OnInit {
   private loadClientRanking(): void {
     this.loadingRanking = true;
     const clientId = this.auth.getClientId() || this.auth.getUserId();
-    
+
     if (!clientId) {
       this.loadingRanking = false;
       return;
@@ -61,7 +62,7 @@ export class HomeComponent implements OnInit {
         this.loadingRanking = false;
       },
       error: (err) => {
-        console.error('Erro ao carregar ranking:', err);
+        console.error("Erro ao carregar ranking:", err);
         this.loadingRanking = false;
       }
     });
@@ -70,16 +71,16 @@ export class HomeComponent implements OnInit {
   /**
    * RN0027 - Calcula pontos e nível do ranking
    */
-  private calculateClientRanking(orders: Order[]): Client['ranking'] {
-    const validOrders = orders.filter(order => 
-      order.status !== 'CANCELADO' && 
-      order.status !== 'REPROVADA' &&
-      order.status !== 'DEVOLVIDO'
+  private calculateClientRanking(orders: Order[]): Client["ranking"] {
+    const validOrders = orders.filter(order =>
+      order.status !== "CANCELADO" &&
+      order.status !== "REPROVADA" &&
+      order.status !== "DEVOLVIDO"
     );
 
     const quantidadeCompras = validOrders.length;
     const valorTotalGasto = validOrders.reduce((sum, order) => sum + (order.total || 0), 0);
-    
+
     const hoje = new Date();
     const trintaDiasAtras = new Date(hoje.getTime() - 30 * 24 * 60 * 60 * 1000);
     const frequencia = validOrders.filter(order => {
@@ -89,15 +90,15 @@ export class HomeComponent implements OnInit {
 
     const pontos = (quantidadeCompras * 10) + (valorTotalGasto / 10) + (frequencia * 5);
 
-    let nivel: 'BRONZE' | 'PRATA' | 'OURO' | 'DIAMANTE';
+    let nivel: "BRONZE" | "PRATA" | "OURO" | "DIAMANTE";
     if (pontos >= 1001) {
-      nivel = 'DIAMANTE';
+      nivel = "DIAMANTE";
     } else if (pontos >= 501) {
-      nivel = 'OURO';
+      nivel = "OURO";
     } else if (pontos >= 201) {
-      nivel = 'PRATA';
+      nivel = "PRATA";
     } else {
-      nivel = 'BRONZE';
+      nivel = "BRONZE";
     }
 
     return {
@@ -114,11 +115,11 @@ export class HomeComponent implements OnInit {
    */
   getRankingEmoji(nivel?: string): string {
     switch (nivel) {
-      case 'DIAMANTE': return '💎';
-      case 'OURO': return '🥇';
-      case 'PRATA': return '🥈';
-      case 'BRONZE': return '🥉';
-      default: return '🥉';
+      case "DIAMANTE": return "💎";
+      case "OURO": return "🥇";
+      case "PRATA": return "🥈";
+      case "BRONZE": return "🥉";
+      default: return "🥉";
     }
   }
 
@@ -126,18 +127,18 @@ export class HomeComponent implements OnInit {
    * RN0027 - Retorna a classe CSS do badge
    */
   getRankingBadgeClass(nivel?: string): string {
-    if (!nivel) return 'ranking-badge ranking-bronze';
+    if (!nivel) return "ranking-badge ranking-bronze";
     return `ranking-badge ranking-${nivel.toLowerCase()}`;
   }
 
   private loadVendasOntem(): void {
     this.loadingVendas = true;
-    
+
     const hoje = new Date();
     const ontem = new Date(hoje);
     ontem.setDate(ontem.getDate() - 1);
     ontem.setHours(0, 0, 0, 0);
-    
+
     const startDate = this.formatDate(ontem);
     const endDate = this.formatDate(ontem);
 
@@ -147,7 +148,7 @@ export class HomeComponent implements OnInit {
         this.loadingVendas = false;
       },
       error: (err) => {
-        console.error('Erro ao carregar vendas de ontem:', err);
+        console.error("Erro ao carregar vendas de ontem:", err);
         this.vendasOntem = 0;
         this.loadingVendas = false;
       }
@@ -156,15 +157,15 @@ export class HomeComponent implements OnInit {
 
   private formatDate(date: Date): string {
     const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   }
 
   formatCurrency(value: number): string {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL'
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL"
     }).format(value);
   }
 
@@ -179,7 +180,7 @@ export class HomeComponent implements OnInit {
         this.loadingRecommendations = false;
       },
       error: (err) => {
-        console.error('Erro ao carregar recomendações:', err);
+        console.error("Erro ao carregar recomendações:", err);
         this.loadingRecommendations = false;
       }
     });

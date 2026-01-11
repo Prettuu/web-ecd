@@ -1,24 +1,13 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
-
-export interface ChatMessage {
-  message: string;
-  response: string;
-  timestamp: string;
-  isUser: boolean;
-}
-
-export interface ChatbotResponse {
-  response: string;
-  timestamp: string;
-}
+import { Injectable } from "@angular/core";
+import { HttpClient, HttpParams } from "@angular/common/http";
+import { Observable } from "rxjs";
+import { ChatbotResponse } from "src/app/shared/interface/chatbot/chatbot.interface";
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root"
 })
 export class ChatbotService {
-  private apiUrl = 'http://localhost:3000/api/chatbot';
+  private apiUrl = "http://localhost:3000/api/chatbot";
 
   constructor(private http: HttpClient) {}
 
@@ -30,7 +19,7 @@ export class ChatbotService {
   }
 
   searchProducts(query: string): Observable<{ products: any[]; total: number }> {
-    const params = new HttpParams().set('query', query);
+    const params = new HttpParams().set("query", query);
     return this.http.get<{ products: any[]; total: number }>(`${this.apiUrl}/search`, { params });
   }
 }
